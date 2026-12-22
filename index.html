@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Die Seite lädt nur eigene Dateien und darf nichts senden: connect-src 'none' sperrt jede Übertragung. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; font-src 'self' file:; img-src 'self' file: data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Notenrechner Mannheim</title>
+<meta name="claude:search" content="Notenrechner für den Mannheim Master in Management: Transcript of Records als PDF laden, erkannte Leistungen nach Semestern prüfen, künftige Kurse aus dem Modulkatalog planen, mehrere Pläne vergleichen und aktuellen Schnitt, Prognose und zulässigen Schnitt für ein Ziel ablesen. Auch bekannt als Notenschnitt-Rechner oder GPA calculator. Steinfarbener Grund, weiße linierte Tabellen, ein ziegelroter Akzent.">
+<meta name="description" content="Transcript of Records laden, Kurse planen, Schnitt vorausberechnen. Für den Mannheim Master in Management.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23151311'/%3E%3Cpath d='M9 24V8h2.6l8.8 11.2V8H23v16h-2.6L11.6 12.8V24z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+
+<div id="start" class="band">
+<div class="wrap entry">
+<div class="intro">
+<h1>Notenrechner</h1>
+<p class="lead">Für den Mannheim Master in Management. Transcript of Records laden, künftige Kurse planen, Schnitt vorausberechnen.</p>
+<p class="err" id="fehler" role="alert" hidden></p>
+<div class="acts">
+<label class="tb main" for="datei">Transcript auswählen</label>
+<button class="tb" id="trotzdem" type="button" hidden>Trotzdem laden</button>
+</div>
+<p class="small">Das PDF wird nur im Browser gelesen und nicht übertragen. Name, Anschrift und Matrikelnummer werden nicht gespeichert.</p>
+<div class="alt">
+<button class="lk" id="leer" type="button">Ohne Transcript beginnen</button>
+<button class="lk" id="beispiel" type="button">Beispiel ansehen</button>
+<button class="lk" id="einf" type="button" aria-expanded="false" aria-controls="einfuegen">Gesicherte Daten einfügen</button>
+</div>
+<div id="einfuegen" hidden>
+<label class="small" for="roh">Text aus „Daten kopieren“</label>
+<textarea id="roh" rows="4" spellcheck="false" autocomplete="off"></textarea>
+<button class="tb" id="roh-los" type="button">Laden</button>
+</div>
+</div>
+<label class="sheet" id="blatt" for="datei">
+<span class="sh1" aria-hidden="true">Transcript of Records</span>
+<span class="rows" id="zeilen" aria-hidden="true"></span>
+<span class="drop" id="ablage">PDF hier ablegen</span>
+</label>
+</div>
+</div>
+<input id="datei" type="file" accept="application/pdf,.pdf" class="vh" aria-label="Transcript of Records als PDF">
+
+<div id="app" hidden>
+<header class="band head">
+<div class="wrap">
+<div class="hbar">
+<div><h1>Notenrechner</h1><p class="meta" id="abgl"></p><p class="meta" id="save" aria-live="polite"></p></div>
+<div class="tools"><button class="tb" id="undo" type="button" disabled title="Rückgängig (⌘Z / Strg+Z)">Rückgängig</button><label class="tb" for="datei">Neues Transcript</label><button class="tb" id="copy" type="button">Daten kopieren</button><button class="tb" id="weg" type="button">Daten löschen</button></div>
+</div>
+<div class="figs">
+<div class="fig"><span class="fl">Aktueller Schnitt</span><span class="fv" id="v-now">–</span><span class="fc" id="d-now"></span></div>
+<div class="fig"><span class="fl">Prognose</span><span class="fv" id="v-end">–</span><span class="fc" id="d-end"></span></div>
+<div class="fig goal"><span class="fl"><label for="ziel">Ziel</label><select id="ziel" class="in"></select></span><span class="fv" id="v-goal">–</span><span class="fc" id="d-goal"></span></div>
+<div class="fig"><span class="fl">ECTS</span><span class="fv" id="v-ects">–</span><span class="fc"><span class="bar"><i id="b-ects"></i></span><span>erbracht / geplant</span></span></div>
+</div>
+</div>
+</header>
+
+<main class="band">
+<div class="wrap grid">
+<section class="panel" id="leistungen" aria-label="Leistungen">
+<div class="plans"><div id="tabs" role="group" aria-label="Pläne"></div><div class="pacts"><button class="lk" id="p-neu" type="button">Plan kopieren</button><button class="lk" id="p-name" type="button">Umbenennen</button><button class="lk" id="p-weg" type="button">Plan löschen</button></div></div>
+<div class="opts">
+<label for="annahme">Annahme für offene Leistungen</label><select id="annahme"></select>
+<label for="wf">Wahlfach</label><select id="wf"></select>
+</div>
+<div class="thead" aria-hidden="true"><span></span><span>Leistung</span><span>Bereich</span><span class="r">ECTS</span><span>Note</span><span>Erwartet</span><span></span><span></span></div>
+<div id="groups"></div>
+<button class="lk add" id="mehr" type="button">+ Semester</button>
+<section class="sem" id="auto" hidden><div class="sh"><span class="st">Noch nicht festgelegt</span><span class="ss">bis zum Abschluss ergänzt</span><span class="se" id="auto-e"></span></div><div id="auto-r"></div></section>
+</section>
+<aside class="side">
+<section class="panel" id="hinweise" aria-label="Hinweise" hidden><h2>Hinweise</h2><ul id="hw"></ul></section>
+<section class="panel" aria-label="Bereiche">
+<h2>Bereiche</h2>
+<table class="at"><thead><tr><th>Bereich</th><th class="r">ECTS</th><th class="r">Aktuell</th><th class="r">Prognose</th></tr></thead><tbody id="area-t"></tbody></table>
+<p class="snote">ECTS erbracht / geplant.</p>
+</section>
+<section class="panel" aria-label="Auswirkung einer Note">
+<h2>Auswirkung einer Note</h2>
+<select id="sens-c" class="box" aria-label="Offene Leistung"></select>
+<div class="sens" id="sens"></div>
+<p class="snote">Prognose je Note. Rot: Ziel verfehlt.</p>
+</section>
+</aside>
+</div>
+</main>
+</div>
+
+<footer class="band foot"><div class="wrap"><p>Bereichs-, Area- und Gesamtnoten werden nach der ersten Dezimalstelle abgeschnitten (§ 31 PO). Unbenotete Leistungen zählen nur für die ECTS. Kursliste: Modulkatalog <span id="jahr"></span>. Kein Angebot der Universität Mannheim, ohne Gewähr. Verbindlich sind Prüfungsordnung und Transcript.</p><p><a href="datenschutz.html">Datenschutz</a></p></div></footer>
+
+<div class="toast" id="toast" hidden role="status"><span id="t-msg"></span><button type="button" id="t-undo">Rückgängig</button></div>
+<ul class="list" id="liste" role="listbox" aria-label="Kurse aus dem Modulkatalog" hidden></ul>
+
+<script src="regeln.js"></script>
+<script src="transcript.js"></script>
+<script src="katalog.js"></script>
+<script src="wahlfachkurse.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
